@@ -25,7 +25,9 @@ export async function POST(req: Request) {
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
     try {
-      await handleCheckoutCompleted(session);
+      if (session.metadata?.productType !== "digital") {
+        await handleCheckoutCompleted(session);
+      }
     } catch (err) {
       // Log and still return 200. Stripe retries on non-2xx, and entitlement
       // lookup self-heals by email on the buyer's next portal visit.
